@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energy: From Stores to Stationary Action</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+:root {
+  --ink: #1a1612;
+  --parch: #f5f0e8;
+  --warm: #e8dfd2;
+  --red: #a0392d;
+  --blue: #2d5a7b;
+  --gold: #8b7335;
+  --green: #3d6b4f;
+  --faint: #c5b9a8;
+  --code: #3a3228;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'EB Garamond', Georgia, serif;
+  background: var(--parch);
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.65;
+}
+
+/* === SCROLL PROGRESS === */
+#progress {
+  position: fixed; top: 0; left: 0;
+  height: 3px; width: 0%;
+  background: var(--red);
+  z-index: 1000;
+  transition: width 0.1s;
+}
+
+/* === HEADER === */
+header {
+  padding: 80px 0 60px;
+  text-align: center;
+  border-bottom: 1px solid var(--faint);
+  background: linear-gradient(180deg, #ece5d8 0%, var(--parch) 100%);
+}
+header h1 {
+  font-size: 3.2em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+header .sub {
+  font-size: 1.15em;
+  font-style: italic;
+  color: var(--gold);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* === NAV TABS === */
+nav {
+  position: sticky; top: 3px;
+  z-index: 100;
+  background: var(--parch);
+  border-bottom: 1px solid var(--faint);
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+nav button {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.95em;
+  padding: 14px 28px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0.5;
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s;
+}
+nav button:hover { opacity: 0.8; }
+nav button.active {
+  opacity: 1;
+  border-bottom-color: var(--red);
+  font-weight: 600;
+}
+
+/* === MAIN LAYOUT === */
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px 120px;
+}
+
+/* === SECTIONS === */
+.tier {
+  display: none;
+  animation: fadeUp 0.5s ease;
+}
+.tier.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === SECTION HEADINGS === */
+h2 {
+  font-size: 2em;
+  font-weight: 700;
+  margin: 60px 0 8px;
+  color: var(--ink);
+}
+h2 .label {
+  display: block;
+  font-size: 0.4em;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 4px;
+}
+h3 {
+  font-size: 1.35em;
+  font-weight: 600;
+  margin: 40px 0 8px;
+  color: var(--blue);
+}
+
+p { margin: 16px 0; }
+p + p { text-indent: 1.5em; }
+
+/* === TAGS === */
+.tag {
+  display: inline-block;
+  font-size: 0.65em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.tag.ks3 { background: #d4edda; color: #155724; }
+.tag.gcse { background: #cce5ff; color: #004085; }
+.tag.al { background: #fff3cd; color: #856404; }
+.tag.uni { background: #f8d7da; color: #721c24; }
+
+/* === DERIVATION BOXES === */
+.derivation {
+  background: #faf7f2;
+  border-left: 3px solid var(--red);
+  padding: 24px 28px;
+  margin: 28px 0;
+  border-radius: 0 4px 4px 0;
+}
+.derivation .title {
+  font-weight: 700;
+  font-size: 1.05em;
+  color: var(--red);
+  margin-bottom: 12px;
+}
+.derivation .step {
+  margin: 10px 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--faint);
+}
+.derivation .step .why {
+  font-style: italic;
+  color: var(--gold);
+  font-size: 0.9em;
+}
+
+/* === THOUGHT BOXES === */
+.thought {
+  background: #f0ece4;
+  border: 1px solid var(--faint);
+  padding: 20px 24px;
+  margin: 24px 0;
+  border-radius: 4px;
+  position: relative;
+}
+.thought::before {
+  content: attr(data-label);
+  position: absolute;
+  top: -10px; left: 16px;
+  background: var(--parch);
+  padding: 0 8px;
+  font-size: 0.7em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* === LEDGER === */
+.ledger {
+  border: 1px solid var(--faint);
+  margin: 28px 0;
+  font-size: 0.92em;
+}
+.ledger table { width: 100%; border-collapse: collapse; }
+.ledger th {
+  background: var(--ink);
+  color: var(--parch);
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+}
+.ledger td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--faint);
+}
+.ledger tr:nth-child(even) td { background: #f5f1ea; }
+.debit { color: var(--red); font-weight: 600; }
+.credit { color: var(--green); font-weight: 600; }
+
+/* === INTERACTIVE CANVASES === */
+.canvas-wrap {
+  background: #1e1a14;
+  border-radius: 6px;
+  padding: 16px;
+  margin: 28px 0;
+  overflow: hidden;
+}
+.canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+.canvas-wrap .caption {
+  color: #9e9484;
+  font-size: 0.8em;
+  margin-top: 10px;
+  text-align: center;
+  font-style: italic;
+}
+.controls {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+  color: #c5b9a8;
+  font-size: 0.85em;
+}
+.controls label { display: flex; align-items: center; gap: 6px; }
+.controls input[type="range"] { width: 120px; accent-color: var(--red); }
+.controls .val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+  color: var(--gold);
+  min-width: 48px;
+}
+.controls button {
+  font-family: 'EB Garamond', serif;
+  padding: 4px 14px;
+  border: 1px solid #5a5040;
+  background: #2a2520;
+  color: #c5b9a8;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.controls button:hover { background: #3a3228; }
+
+/* === REVEAL BUTTONS === */
+.reveal-btn {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.95em;
+  padding: 8px 20px;
+  border: 1px solid var(--faint);
+  background: var(--warm);
+  color: var(--ink);
+  border-radius: 4px;
+  cursor: pointer;
+  margin: 12px 0;
+  transition: all 0.2s;
+}
+.reveal-btn:hover { background: #ddd4c4; }
+.reveal-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.6s ease;
+}
+.reveal-content.open {
+  max-height: 5000px;
+}
+
+/* === QUOTE === */
+blockquote {
+  margin: 24px 0;
+  padding: 16px 24px;
+  border-left: 3px solid var(--gold);
+  background: #f5f1ea;
+  font-style: italic;
+}
+blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.85em;
+  color: var(--gold);
+}
+
+/* === SEPARATOR === */
+.sep {
+  width: 60px;
+  height: 1px;
+  background: var(--faint);
+  margin: 48px auto;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 640px) {
+  header h1 { font-size: 2.2em; }
+  nav button { padding: 10px 14px; font-size: 0.82em; }
+  .derivation { padding: 16px 18px; }
+  body { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<header>
+  <h1>Energy</h1>
+  <p class="sub">From stores to stationary action. Nature's ledger book, read at three levels.</p>
+</header>
+
+<nav>
+  <button class="active" data-tier="ms">Middle School</button>
+  <button data-tier="hs">High School</button>
+  <button data-tier="uni">University</button>
+</nav>
+
+<main>
+
+<!-- ============================================================ -->
+<!-- MIDDLE SCHOOL -->
+<!-- ============================================================ -->
+<section class="tier active" id="ms">
+
+<h2><span class="label">Key Stage 3</span>Energy Stores &amp; Transfers</h2>
+
+<p>What is energy? The honest answer: nobody knows. Not really. Energy is not a substance. It is not a fluid that flows between objects. It is a <em>number</em> that we calculate. A number that, when all the accounting is done, always balances.</p>
+
+<p>Think of it as Nature's ledger book. Every physical process is a transaction. Energy is never created or destroyed. It is transferred from one column to another. The total on the page never changes.</p>
+
+<div class="thought" data-label="The circular problem">
+Collins dictionary says energy is "the power from sources such as electricity and coal that makes machines work." But power is defined as the rate of change of energy. We have explained energy in terms of energy. The definition is a dog chasing its tail.
+</div>
+
+<h3>The Store Model</h3>
+
+<p>At this level we picture energy as existing in named <em>stores</em>. A ball held above the ground has energy in a gravitational store. A moving ball has energy in a kinetic store. A hot cup of tea has energy in a thermal store. When something happens, energy transfers between stores.</p>
+
+<div class="canvas-wrap">
+  <canvas id="storeCanvas" width="700" height="300"></canvas>
+  <div class="caption">Drag energy between stores. The total is always conserved.</div>
+</div>
+
+<p>The stores are not real. There are no little boxes inside objects labelled "kinetic" or "gravitational." The stores are an accounting device. They help us track the number. Nothing more.</p>
+
+<h3>The Ledger</h3>
+
+<p>Consider a ball thrown upward. Here is the ledger:</p>
+
+<div class="ledger">
+<table>
+<tr><th>Event</th><th>Kinetic</th><th>Gravitational</th><th>Total</th></tr>
+<tr><td>Thrown (bottom)</td><td class="debit">100 J</td><td class="credit">0 J</td><td>100 J</td></tr>
+<tr><td>Halfway up</td><td class="debit">50 J</td><td class="credit">50 J</td><td>100 J</td></tr>
+<tr><td>Top</td><td class="debit">0 J</td><td class="credit">100 J</td><td>100 J</td></tr>
+<tr><td>Caught (bottom)</td><td class="debit">100 J</td><td class="credit">0 J</td><td>100 J</td></tr>
+</table>
+</div>
+
+<p>Every row sums to the same total. This is the principle of conservation of energy. It is the first and most important thing we know about how the universe keeps its books.</p>
+
+<div class="thought" data-label="What energy really is">
+Energy is always proportional to something else. Einstein said $E = mc^2$: energy is proportional to mass. Planck said $E = hf$: energy is proportional to frequency. Boltzmann said $E = k_BT$: energy is proportional to temperature. The proportionality constants $c^2$, $h$, and $k_B$ are the exchange rates between different currencies of motion.
+</div>
+
+<h3>Quality, Not Just Quantity</h3>
+
+<p>Not all energy is equal. The Sun sends us photons at about 500 nm wavelength. Green light. High frequency. Low entropy. Concentrated, ordered energy.</p>
+
+<p>The Earth radiates the same total energy back into space. But it does so at about 15,000 nm. Infrared. Thirty times the wavelength, so thirty times as many photons. The energy has been spread out, diluted, degraded.</p>
+
+<p>This is the difference between quality and quantity. The total on the ledger is the same. But the entries have been smeared across many more lines. Life exists in the gap between these two columns. We feed on the Sun's low-entropy light and excrete high-entropy heat.</p>
+
+<div class="sep"></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- HIGH SCHOOL -->
+<!-- ============================================================ -->
+<section class="tier" id="hs">
+
+<h2><span class="label">GCSE &amp; A-Level</span>Conservation &amp; Newton's Laws</h2>
+
+<p>At high school we formalise the ledger. Energy is no longer just a number that balances. It is a quantity derived from forces and motion. We learn to calculate it.</p>
+
+<h3>Kinetic and Potential Energy</h3>
+
+<p>Kinetic energy is the energy of motion. For a mass $m$ moving at speed $v$:</p>
+
+$$T = \tfrac{1}{2}mv^2$$
+
+<p>Where does this formula come from? From Newton's second law, $F = ma$. If we push an object through a distance $s$ with a constant force:</p>
+
+<div class="derivation">
+  <div class="title">Deriving $T = \tfrac{1}{2}mv^2$ from $F = ma$</div>
+  <div class="step">
+    Work done by a force: $W = Fs$
+    <div class="why">Definition of work</div>
+  </div>
+  <div class="step">
+    Newton: $F = ma$, so $W = mas$
+    <div class="why">Substitute Newton's second law</div>
+  </div>
+  <div class="step">
+    From kinematics: $v^2 = u^2 + 2as$, so $as = \tfrac{1}{2}(v^2 - u^2)$
+    <div class="why">The SUVAT equation, rearranged</div>
+  </div>
+  <div class="step">
+    Therefore: $W = \tfrac{1}{2}m(v^2 - u^2) = \Delta T$
+    <div class="why">Work equals change in kinetic energy</div>
+  </div>
+</div>
+
+<p>The work-energy theorem. Force integrated over distance gives the change in kinetic energy. This is the bridge between Newton's world of forces and the ledger book of energy.</p>
+
+<p>Potential energy is the energy of position. For gravity near Earth's surface:</p>
+
+$$V = mgh$$
+
+<p>For two masses separated by distance $r$, the full Newtonian gravitational potential:</p>
+
+$$V(r) = -\frac{GMm}{r}$$
+
+<p>The minus sign matters. It tells us that bringing masses together releases energy. The deeper the well, the more negative the potential, the more energy has been liberated.</p>
+
+<h3>Conservation as a Sum</h3>
+
+<p>The high school version of conservation says the <em>sum</em> is constant:</p>
+
+$$E = T + V = \text{constant}$$
+
+<p>Poincaré stated it precisely: the sum of a term depending only on velocities and a term depending only on positions is preserved. This decomposition is unique. Only the function $T + V$ maintains the separation.</p>
+
+<blockquote>
+A certain quantity, which may be determined by experiment, must remain constant. This quantity is the sum of two terms. The first depends only on the position of the material points, and is independent of their velocities; the second is proportional to the squares of these velocities.
+<cite>Henri Poincaré, <em>Science and Hypothesis</em> (1905)</cite>
+</blockquote>
+
+<p>This is the Hamiltonian: $H = T + V$. At high school, this is where the story ends. Energy is conserved. The sum is constant. Case closed.</p>
+
+<p>But Poincaré had more to say.</p>
+
+<h3>The Difference Matters More</h3>
+
+<p>Conservation tells us <em>what</em> is preserved. It does not tell us <em>which path</em> a system takes. For that, we need the difference.</p>
+
+<blockquote>
+If a system of bodies is at $A$ at the time $t_A$ and at $B$ at time $t_B$, it always passes from the first position to the second by such a path that the mean value of the difference $T - V$ in the interval which separates the two epochs is a minimum.
+<cite>Henri Poincaré, <em>Science and Hypothesis</em> (1905)</cite>
+</blockquote>
+
+<p>Not the sum. The <em>difference</em>. $T - V$, not $T + V$. Nature's ledger has a second accounting principle, one that schools rarely mention: the difference between kinetic and potential energy, accumulated over time, is minimised along the actual path.</p>
+
+<p>The sum is what is conserved. The difference is what is optimised.</p>
+
+<div class="canvas-wrap">
+  <canvas id="pathCanvas" width="700" height="400"></canvas>
+  <div class="controls">
+    <label>Path curvature
+      <input type="range" id="pathCurve" min="-2" max="2" step="0.05" value="0">
+      <span class="val" id="pathCurveVal">0.00</span>
+    </label>
+    <button id="pathReset">Reset to true path</button>
+  </div>
+  <div class="caption">The red path minimises the action $S = \int(T - V)\,dt$. Drag to try other paths. The action is always larger.</div>
+</div>
+
+<div class="thought" data-label="Elephant paths">
+Students cut across lawns rather than follow paved paths. They minimise effort. Nature does the same. Light crossing from air into glass bends to minimise its travel time (Fermat's principle). A thrown ball traces a parabola that minimises the accumulated difference $T - V$. These are elephant paths. Nature always takes the short cut.
+</div>
+
+<div class="sep"></div>
+</section>
+
+<!-- ============================================================ -->
+<!-- UNIVERSITY -->
+<!-- ============================================================ -->
+<section class="tier" id="uni">
+
+<h2><span class="label">Undergraduate</span>Lagrange, Action &amp; the Virial</h2>
+
+<p>At university, forces disappear. Not from Nature. From the formalism. We replace Newton's interlocutor concept of force with something deeper: a principle that fixes the trajectory directly.</p>
+
+<h3>From $F = ma$ to $L = T - V$</h3>
+
+<p>The passage from Newtonian to Lagrangian mechanics is a change of variables. Nothing is added. Nothing is lost. But the conceptual shift is profound. Here is the derivation, following the steps in your notes.</p>
+
+<button class="reveal-btn" onclick="toggleReveal('lagDeriv')">Show the derivation: Newton to Euler-Lagrange</button>
+<div class="reveal-content" id="lagDeriv">
+<div class="derivation">
+  <div class="title">From $F = ma$ to the Euler-Lagrange Equation</div>
+
+  <div class="step">
+    <strong>Step 1.</strong> Define kinetic energy $T(\dot{r}) = \tfrac{1}{2}m\dot{r}^2$ for a mass $m$ with velocity $\dot{r}$ along trajectory $r(t)$.
+    <div class="why">Just a definition. Note $T$ depends only on $\dot{r}$, not on $r$.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 2.</strong> Observe that Newton's second law is the derivative of $T$:
+    $$m\ddot{r} = \frac{d}{dt}(m\dot{r}) = \frac{d}{dt}\frac{\partial}{\partial \dot{r}}\left(\tfrac{1}{2}m\dot{r}^2\right) = \frac{d}{dt}\frac{\partial T}{\partial \dot{r}}$$
+    <div class="why">The right-hand side of $F = ma$ is the time derivative of the velocity gradient of $T$.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 3.</strong> Require the force to be conservative: $F = -\partial V / \partial r$ for some potential $V(r)$. Equivalently, $F = \partial(-V)/\partial r$.
+    <div class="why">Path independence. The force is the gradient of a scalar field.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 4.</strong> Write Newton's law in energy language:
+    $$\frac{d}{dt}\frac{\partial T}{\partial \dot{r}} - \frac{\partial(-V)}{\partial r} = 0$$
+    <div class="why">The reactive (inertial) term on the left. The constitutive (force) term on the right.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 5.</strong> The critical trick. We <em>restrict</em> the dependencies: $T = T(\dot{r})$ depends only on velocity, $V = V(r)$ depends only on position. Therefore:
+    $$\frac{\partial T}{\partial r} = 0 \qquad\text{and}\qquad \frac{\partial V}{\partial \dot{r}} = 0$$
+    <div class="why">Kinetic energy has no position gradient. The potential has no velocity gradient. These are structural zeros.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 6.</strong> Since these are zero, we may freely subtract them from our equation:
+    $$\frac{d}{dt}\frac{\partial T}{\partial \dot{r}} - \frac{\partial V}{\partial \dot{r}} - \frac{\partial(T - V)}{\partial r} = 0$$
+    <div class="why">We have added zero twice. The equation is unchanged.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 7.</strong> Define the Lagrangian $L(r, \dot{r}) := T(\dot{r}) - V(r)$. Then:
+    $$\frac{d}{dt}\frac{\partial L}{\partial \dot{r}} - \frac{\partial L}{\partial r} = 0$$
+    <div class="why">The Euler-Lagrange equation. Force has been absorbed into a single scalar function $L$.</div>
+  </div>
+</div>
+</div>
+
+<p>The force has gone. In its place: a single scalar function $L = T - V$ whose derivatives reconstruct all of Newton's mechanics. The equations of motion are no longer "force equals mass times acceleration." They are the conditions that make the <em>action integral</em> stationary.</p>
+
+<h3>The Stationary Action Principle</h3>
+
+<p>The trajectory $r(t)$ realised by Nature is the one that makes the <em>action</em></p>
+
+$$S[r] = \int_{t_1}^{t_2} L\bigl(r(t),\, \dot{r}(t)\bigr)\, dt$$
+
+<p>stationary under all small variations $r(t) \to r(t) + \epsilon\,\eta(t)$ that vanish at the endpoints: $\eta(t_1) = \eta(t_2) = 0$.</p>
+
+<button class="reveal-btn" onclick="toggleReveal('actionProof')">Show the proof: stationary action gives Euler-Lagrange</button>
+<div class="reveal-content" id="actionProof">
+<div class="derivation">
+  <div class="title">Proof: $\delta S = 0 \implies$ Euler-Lagrange</div>
+
+  <div class="step">
+    <strong>Step 1.</strong> Vary the path: $r(t) \to r(t) + \epsilon\,\eta(t)$, with $\eta(t_1) = \eta(t_2) = 0$.
+    <div class="why">We perturb the path but keep the endpoints fixed.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 2.</strong> Expand to first order:
+    $$S[r + \epsilon\eta] = \int_{t_1}^{t_2} L(r + \epsilon\eta,\, \dot{r} + \epsilon\dot{\eta})\,dt$$
+    $$\frac{dS}{d\epsilon}\bigg|_{\epsilon=0} = \int_{t_1}^{t_2} \left(\frac{\partial L}{\partial r}\eta + \frac{\partial L}{\partial \dot{r}}\dot{\eta}\right) dt = 0$$
+    <div class="why">The first variation of $S$. We demand it vanishes for all $\eta$.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 3.</strong> Integrate the second term by parts:
+    $$\int_{t_1}^{t_2} \frac{\partial L}{\partial \dot{r}}\dot{\eta}\,dt = \left[\frac{\partial L}{\partial \dot{r}}\eta\right]_{t_1}^{t_2} - \int_{t_1}^{t_2} \frac{d}{dt}\frac{\partial L}{\partial \dot{r}}\,\eta\,dt$$
+    <div class="why">Integration by parts. The boundary term vanishes because $\eta(t_1) = \eta(t_2) = 0$.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 4.</strong> Combine:
+    $$\int_{t_1}^{t_2} \left(\frac{\partial L}{\partial r} - \frac{d}{dt}\frac{\partial L}{\partial \dot{r}}\right)\eta\,dt = 0$$
+    <div class="why">One integral. Must vanish for <em>all</em> choices of $\eta(t)$.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 5.</strong> By the fundamental lemma of calculus of variations:
+    $$\frac{d}{dt}\frac{\partial L}{\partial \dot{r}} - \frac{\partial L}{\partial r} = 0$$
+    <div class="why">If $\int f\eta\,dt = 0$ for all smooth $\eta$ vanishing at endpoints, then $f = 0$. This is the Euler-Lagrange equation.</div>
+  </div>
+</div>
+</div>
+
+<p>Nature does not compute forces and accelerations step by step. It selects, from among all possible histories connecting $A$ to $B$, the one of least action. The elephant path. Feynman's path integral later reveals the deeper truth: Nature traces <em>all</em> paths, weighting each by $e^{iS/\hbar}$. The classical path dominates because nearby paths interfere constructively.</p>
+
+<div class="canvas-wrap">
+  <canvas id="actionCanvas" width="700" height="380"></canvas>
+  <div class="controls">
+    <label>Potential exponent $n$
+      <input type="range" id="potN" min="-2" max="4" step="0.5" value="-1">
+      <span class="val" id="potNVal">n = −1</span>
+    </label>
+    <label>Energy
+      <input type="range" id="orbE" min="0.2" max="0.95" step="0.05" value="0.5">
+      <span class="val" id="orbEVal">0.50</span>
+    </label>
+  </div>
+  <div class="caption">Orbit in a central potential $V(r) \propto r^n$. Only $n = -1$ (gravity) and $n = 2$ (harmonic) produce closed orbits. This is Bertrand's theorem.</div>
+</div>
+
+<h3>The Virial Theorem</h3>
+
+<p>The virial theorem connects the Hamiltonian (the sum) to the Lagrangian (the difference) in a profound way. For bounded orbits in power-law potentials, the time-averaged kinetic and potential energies stand in a fixed ratio.</p>
+
+<button class="reveal-btn" onclick="toggleReveal('virialProof')">Show the proof: the virial theorem</button>
+<div class="reveal-content" id="virialProof">
+<div class="derivation">
+  <div class="title">Proof of the Virial Theorem</div>
+
+  <div class="step">
+    <strong>Step 1.</strong> Define the <em>virial</em>: $G = \sum_i \mathbf{p}_i \cdot \mathbf{r}_i$ (the moment of inertia's time derivative, up to a factor).
+    <div class="why">Clausius's construction. $G$ measures the "breathing" of the system.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 2.</strong> Differentiate:
+    $$\dot{G} = \sum_i \dot{\mathbf{p}}_i \cdot \mathbf{r}_i + \sum_i \mathbf{p}_i \cdot \dot{\mathbf{r}}_i$$
+    <div class="why">Product rule.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 3.</strong> The second term is $\sum_i m_i \dot{\mathbf{r}}_i \cdot \dot{\mathbf{r}}_i = 2T$.
+    <div class="why">Since $\mathbf{p}_i = m_i\dot{\mathbf{r}}_i$.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 4.</strong> The first term is $\sum_i \mathbf{F}_i \cdot \mathbf{r}_i$ by Newton's second law.
+    <div class="why">$\dot{\mathbf{p}}_i = \mathbf{F}_i$.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 5.</strong> For a bounded orbit, time-average over one period. Since $G$ is periodic, $\langle\dot{G}\rangle = 0$:
+    $$2\langle T \rangle = -\left\langle \sum_i \mathbf{F}_i \cdot \mathbf{r}_i \right\rangle$$
+    <div class="why">The breathing has no net drift over a closed orbit.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 6.</strong> For a power-law potential $V(r) = \alpha r^n$: the force is $F = -V'(r) = -n\alpha r^{n-1}$, so $\mathbf{F}\cdot\mathbf{r} = -n\alpha r^n = -nV(r)$.
+    <div class="why">The Euler identity for homogeneous functions: $\mathbf{r}\cdot\nabla V = nV$.</div>
+  </div>
+
+  <div class="step">
+    <strong>Step 7.</strong> Therefore:
+    $$\boxed{2\langle T \rangle = n\langle V \rangle}$$
+    <div class="why">The virial theorem. Kinetic and potential energies are locked in a ratio fixed by the potential's exponent.</div>
+  </div>
+</div>
+</div>
+
+<div class="thought" data-label="Check it">
+<strong>Gravity</strong> ($n = -1$): $2\langle T\rangle = -\langle V\rangle$, so $\langle T\rangle = -\tfrac{1}{2}\langle V\rangle$. Total energy: $E = \tfrac{1}{2}\langle V\rangle < 0$. Bound orbits have negative energy. Gravitational collapse liberates energy: half heats the system, half radiates away. This powers star formation.
+<br><br>
+<strong>Harmonic oscillator</strong> ($n = 2$): $2\langle T\rangle = 2\langle V\rangle$. Equipartition. Average kinetic equals average potential, just as for the mass-on-spring from Year 12.
+</div>
+
+<h3>Bertrand's Theorem and the Virial</h3>
+
+<p>Bertrand's theorem says: among all central-force potentials $V(r) \propto r^n$, only two produce closed orbits for all bound initial conditions. They are $n = -1$ (gravity) and $n = 2$ (the harmonic oscillator). These are exactly the two Bertrand potentials.</p>
+
+<p>The virial theorem gives the energy partition for each. The Bertrand potentials are distinguished not just by orbit closure but by their <em>superintegrability</em>: they possess more conserved quantities than degrees of freedom. Gravity has the Runge-Lenz vector. The oscillator has a quadratic tensor. These extra symmetries force orbits to close.</p>
+
+<p>In our earlier work we showed that the allowed orbit-frequency ratios $\beta \in \{0, 1, 2\}$ (where $\beta^2 = 3 - n$) form a ternary skeleton. The $\beta = 0$ case corresponds to $n = 3$, where the virial ratio $2\langle T\rangle = 3\langle V\rangle$ marks the boundary at which orbits marginally fail to close. This is the deep-MOND regime: $f \propto 1/r$, flat rotation curves, and the collapse of the Bertrand structure.</p>
+
+<div class="canvas-wrap">
+  <canvas id="virialCanvas" width="700" height="300"></canvas>
+  <div class="controls">
+    <label>Potential exponent $n$
+      <input type="range" id="virN" min="-2" max="4" step="0.1" value="-1">
+      <span class="val" id="virNVal">n = −1</span>
+    </label>
+  </div>
+  <div class="caption">Virial energy partition. The ratio $\langle T\rangle / |\langle V\rangle|$ is fixed by the potential exponent $n$. The two Bertrand values ($n = -1$ and $n = 2$) are marked.</div>
+</div>
+
+<h3>The Thread</h3>
+
+<p>Middle school: the sum is conserved. High school: the sum is $T + V$. University: the <em>difference</em> $T - V$ determines which path is taken. The virial theorem connects them: for bounded motion, the time-averaged sum and difference are both determined by a single number, the potential exponent $n$.</p>
+
+<p>The Hamiltonian $H = T + V$ tells us what is preserved. The Lagrangian $L = T - V$ tells us what is optimised. Nature keeps both books.</p>
+
+<div class="sep"></div>
+</section>
+
+</main>
+
+<script>
+// ===== NAV =====
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tier').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tier).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Re-render MathJax
+    if (window.MathJax && MathJax.typeset) MathJax.typeset();
+  });
+});
+
+// ===== SCROLL PROGRESS =====
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+});
+
+// ===== REVEAL TOGGLES =====
+function toggleReveal(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+  if (el.classList.contains('open') && window.MathJax && MathJax.typeset) {
+    setTimeout(() => MathJax.typeset(), 100);
+  }
+}
+
+// ===== ENERGY STORE CANVAS =====
+(function() {
+  const c = document.getElementById('storeCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+
+  const stores = [
+    { name: 'Kinetic', val: 40, color: '#a0392d', x: 100 },
+    { name: 'Gravitational', val: 35, color: '#2d5a7b', x: 280 },
+    { name: 'Thermal', val: 15, color: '#8b7335', x: 460 },
+    { name: 'Elastic', val: 10, color: '#3d6b4f', x: 640 }
+  ];
+  const total = stores.reduce((s, st) => s + st.val, 0);
+  let dragging = null, dragFrom = null;
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#1e1a14';
+    ctx.fillRect(0, 0, W, H);
+
+    // Total label
+    ctx.fillStyle = '#9e9484';
+    ctx.font = '13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Total: ' + total + ' J', W/2, 26);
+
+    const maxH = 200;
+    stores.forEach((st, i) => {
+      const barH = (st.val / total) * maxH;
+      const y = H - 50 - barH;
+
+      // Bar
+      ctx.fillStyle = st.color;
+      ctx.fillRect(st.x - 30, y, 60, barH);
+
+      // Value
+      ctx.fillStyle = '#f5f0e8';
+      ctx.font = '16px "EB Garamond", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(st.val + ' J', st.x, y - 10);
+
+      // Label
+      ctx.fillStyle = '#9e9484';
+      ctx.font = '13px "EB Garamond", serif';
+      ctx.fillText(st.name, st.x, H - 28);
+    });
+  }
+
+  c.addEventListener('mousedown', (e) => {
+    const rect = c.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    stores.forEach((st, i) => {
+      if (Math.abs(mx - st.x) < 35) {
+        dragging = i;
+        dragFrom = mx;
+      }
+    });
+  });
+
+  c.addEventListener('mousemove', (e) => {
+    if (dragging === null) return;
+    const rect = c.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (W / rect.width);
+    const target = stores.findIndex((st, i) => i !== dragging && Math.abs(mx - st.x) < 35);
+    if (target >= 0 && stores[dragging].val > 0) {
+      stores[dragging].val -= 1;
+      stores[target].val += 1;
+    }
+    draw();
+  });
+
+  c.addEventListener('mouseup', () => { dragging = null; });
+  c.addEventListener('mouseleave', () => { dragging = null; });
+
+  draw();
+})();
+
+// ===== PATH / ACTION CANVAS =====
+(function() {
+  const c = document.getElementById('pathCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const slider = document.getElementById('pathCurve');
+  const valSpan = document.getElementById('pathCurveVal');
+  const resetBtn = document.getElementById('pathReset');
+
+  function truePath(t) {
+    // Parabolic trajectory: x = t, y = 4t(1-t) * H * 0.6
+    return { x: t * W * 0.8 + W * 0.1, y: H * 0.8 - 4 * t * (1 - t) * H * 0.55 };
+  }
+
+  function perturbedPath(t, k) {
+    const p = truePath(t);
+    const pert = k * Math.sin(Math.PI * t) * H * 0.25;
+    return { x: p.x, y: p.y + pert };
+  }
+
+  function computeAction(k) {
+    let S = 0;
+    const N = 200;
+    const dt = 1 / N;
+    for (let i = 0; i < N; i++) {
+      const t = (i + 0.5) * dt;
+      const p1 = perturbedPath(t, k);
+      const p2 = perturbedPath(t + dt, k);
+      const vx = (p2.x - p1.x) / dt;
+      const vy = (p2.y - p1.y) / dt;
+      const T = 0.5 * (vx * vx + vy * vy);
+      const V = 9.8 * (H - p1.y) * 500;
+      S += (T - V) * dt;
+    }
+    return S;
+  }
+
+  function draw() {
+    const k = parseFloat(slider.value);
+    valSpan.textContent = k.toFixed(2);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#1e1a14';
+    ctx.fillRect(0, 0, W, H);
+
+    // True path (faint)
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(160, 57, 45, 0.3)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 100; i++) {
+      const p = truePath(i / 100);
+      i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+
+    // Perturbed path
+    ctx.beginPath();
+    ctx.strokeStyle = k === 0 ? '#a0392d' : '#c5b9a8';
+    ctx.lineWidth = 2;
+    for (let i = 0; i <= 100; i++) {
+      const p = perturbedPath(i / 100, k);
+      i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+
+    // Endpoints
+    const p0 = truePath(0), p1 = truePath(1);
+    [p0, p1].forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#a0392d';
+      ctx.fill();
+    });
+
+    // Action values
+    const S = computeAction(k);
+    const S0 = computeAction(0);
+    ctx.fillStyle = '#9e9484';
+    ctx.font = '13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('S(this path) = ' + (S / 1e8).toFixed(3), 20, 30);
+    ctx.fillText('S(true path) = ' + (S0 / 1e8).toFixed(3), 20, 50);
+    ctx.fillStyle = S <= S0 * 1.001 ? '#5a9e5a' : '#c5b9a8';
+    ctx.fillText('ΔS = ' + ((S - S0) / 1e8).toFixed(4), 20, 70);
+
+    // Labels
+    ctx.fillStyle = '#9e9484';
+    ctx.font = '14px "EB Garamond", serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('A', p0.x, p0.y + 20);
+    ctx.fillText('B', p1.x, p1.y + 20);
+  }
+
+  slider.addEventListener('input', draw);
+  resetBtn.addEventListener('click', () => { slider.value = 0; draw(); });
+  draw();
+})();
+
+// ===== ORBIT CANVAS (BERTRAND) =====
+(function() {
+  const c = document.getElementById('actionCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const nSlider = document.getElementById('potN');
+  const eSlider = document.getElementById('orbE');
+  const nVal = document.getElementById('potNVal');
+  const eVal = document.getElementById('orbEVal');
+
+  function draw() {
+    const n = parseFloat(nSlider.value);
+    const eFrac = parseFloat(eSlider.value);
+    nVal.textContent = (n < 0 ? '' : '') + n.toFixed(1).replace('-', '−');
+    eVal.textContent = eFrac.toFixed(2);
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#1e1a14';
+    ctx.fillRect(0, 0, W, H);
+
+    const cx = W / 2, cy = H / 2;
+    const scale = Math.min(W, H) * 0.35;
+
+    // Integrate orbit
+    const L = 1; // angular momentum
+    let r = 1;
+    let dr = 0;
+    const dTheta = 0.003;
+    const points = [];
+    const maxSteps = 12000;
+
+    for (let i = 0; i < maxSteps; i++) {
+      const theta = i * dTheta;
+
+      // Effective force: -dV_eff/dr
+      // V(r) = r^n / n for n != 0, ln(r) for n=0
+      // centrifugal: L^2/(2r^2)
+      let fRad;
+      if (Math.abs(n) < 0.01) {
+        fRad = -1 / r + L * L / (r * r * r);
+      } else {
+        fRad = -Math.pow(r, n - 1) + L * L / (r * r * r);
+      }
+
+      // Verlet-style in (r, theta)
+      const ddr = fRad + r * (L / (r * r)) * (L / (r * r)) - L * L / (r * r * r);
+      // Simplify: use effective potential approach
+      // d²r/dθ² = r + (r²/L²) * F(r)  where F = -dV/dr
+      let F_r;
+      if (Math.abs(n) < 0.01) {
+        F_r = -1 / r;
+      } else {
+        F_r = -Math.pow(r, n - 1);
+      }
+      const d2r = r - (r * r / (L * L)) * F_r * r + (r * r * r) / (L * L) * F_r;
+
+      // Use Binet: u = 1/r, d²u/dθ² + u = -(r²/L²)F(r) = -F(1/u)/(L²u²)
+      // Simpler: direct integration in Cartesian
+      // Let's just do x,y integration
+      break; // Switch approach
+    }
+
+    // Direct x,y integration
+    let x = 1, y = 0, vx = 0, vy = 0.8 + eFrac * 0.6;
+    const dt = 0.005;
+    const trail = [];
+
+    for (let i = 0; i < maxSteps; i++) {
+      trail.push({ x, y });
+      const rr = Math.sqrt(x * x + y * y);
+      if (rr < 0.01 || rr > 10) break;
+
+      let Fr;
+      if (Math.abs(n) < 0.01) {
+        Fr = -1 / rr;
+      } else if (n === -1) {
+        Fr = -1 / (rr * rr);
+      } else {
+        Fr = -Math.pow(rr, n - 1);
+      }
+
+      const ax = Fr * x / rr;
+      const ay = Fr * y / rr;
+      vx += ax * dt;
+      vy += ay * dt;
+      x += vx * dt;
+      y += vy * dt;
+    }
+
+    // Draw orbit
+    if (trail.length > 1) {
+      ctx.beginPath();
+      ctx.strokeStyle = '#a0392d';
+      ctx.lineWidth = 1.2;
+      ctx.globalAlpha = 0.8;
+      trail.forEach((p, i) => {
+        const px = cx + p.x * scale * 0.8;
+        const py = cy - p.y * scale * 0.8;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Centre dot
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#8b7335';
+    ctx.fill();
+
+    // Labels
+    ctx.fillStyle = '#9e9484';
+    ctx.font = '13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    const closed = (Math.abs(n - (-1)) < 0.01 || Math.abs(n - 2) < 0.01);
+    ctx.fillText('V(r) ∝ r' + (n >= 0 ? '' : '') + (n === -1 ? '⁻¹' : n === 2 ? '²' : '^' + n.toFixed(1)), 16, 26);
+    ctx.fillStyle = closed ? '#5a9e5a' : '#9e9484';
+    ctx.fillText(closed ? '● Closed orbit (Bertrand)' : '○ Open orbit', 16, 46);
+  }
+
+  nSlider.addEventListener('input', draw);
+  eSlider.addEventListener('input', draw);
+  draw();
+})();
+
+// ===== VIRIAL CANVAS =====
+(function() {
+  const c = document.getElementById('virialCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const slider = document.getElementById('virN');
+  const valSpan = document.getElementById('virNVal');
+
+  function draw() {
+    const n = parseFloat(slider.value);
+    valSpan.textContent = 'n = ' + (n < 0 ? '−' + Math.abs(n).toFixed(1) : n.toFixed(1));
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#1e1a14';
+    ctx.fillRect(0, 0, W, H);
+
+    // Virial: 2<T> = n<V>
+    // Normalise: E = <T> + <V> = 1 (arbitrary)
+    // <T> = n/(n+2), <V> = 2/(n+2) for n > -2
+    // But sign matters. For n < 0: <V> < 0, E < 0 for bound orbits
+    // Let's display |<T>| and |<V>| normalised
+
+    const barW = 80;
+    const maxBarH = H - 100;
+    const baseY = H - 50;
+
+    // For display: <T> / |<V>| = n/2
+    const ratio = n / 2; // <T>/<V> = n/2, but <V> can be negative
+
+    // Normalise to unit total |energy|
+    // <T> = n/(n+2), <V> = 2/(n+2)
+    const denom = Math.abs(n + 2);
+    let tBar, vBar;
+    if (Math.abs(denom) < 0.01) {
+      tBar = 0.5; vBar = 0.5;
+    } else {
+      tBar = Math.abs(n / (n + 2));
+      vBar = Math.abs(2 / (n + 2));
+    }
+    const maxVal = Math.max(tBar, vBar, 1);
+    const tH = (tBar / maxVal) * maxBarH * 0.7;
+    const vH = (vBar / maxVal) * maxBarH * 0.7;
+
+    // T bar
+    const tx = W * 0.3;
+    ctx.fillStyle = '#a0392d';
+    ctx.fillRect(tx - barW/2, baseY - tH, barW, tH);
+    ctx.fillStyle = '#f5f0e8';
+    ctx.font = '15px "EB Garamond", serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('⟨T⟩', tx, baseY + 20);
+    ctx.font = '13px "JetBrains Mono", monospace';
+    ctx.fillText(tBar.toFixed(2), tx, baseY - tH - 8);
+
+    // V bar
+    const vx = W * 0.5;
+    ctx.fillStyle = '#2d5a7b';
+    ctx.fillRect(vx - barW/2, baseY - vH, barW, vH);
+    ctx.fillStyle = '#f5f0e8';
+    ctx.font = '15px "EB Garamond", serif';
+    ctx.fillText('⟨V⟩', vx, baseY + 20);
+    ctx.font = '13px "JetBrains Mono", monospace';
+    ctx.fillText(vBar.toFixed(2), vx, baseY - vH - 8);
+
+    // Virial relation text
+    ctx.fillStyle = '#c5b9a8';
+    ctx.font = '16px "EB Garamond", serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('2⟨T⟩ = ' + n.toFixed(1) + '⟨V⟩', W * 0.68, H * 0.35);
+
+    // Mark Bertrand values
+    const isBertrand = (Math.abs(n - (-1)) < 0.05 || Math.abs(n - 2) < 0.05);
+    const isMOND = Math.abs(n - 3) < 0.05;
+    if (isBertrand) {
+      ctx.fillStyle = '#5a9e5a';
+      ctx.font = '14px "EB Garamond", serif';
+      if (Math.abs(n + 1) < 0.05) {
+        ctx.fillText('● Kepler/Gravity — closed orbits', W * 0.68, H * 0.45);
+        ctx.fillText('   Runge-Lenz conserved', W * 0.68, H * 0.52);
+      } else {
+        ctx.fillText('● Harmonic oscillator — closed orbits', W * 0.68, H * 0.45);
+        ctx.fillText('   Quadratic tensor conserved', W * 0.68, H * 0.52);
+      }
+    } else if (isMOND) {
+      ctx.fillStyle = '#8b7335';
+      ctx.font = '14px "EB Garamond", serif';
+      ctx.fillText('β = 0: marginal / deep-MOND', W * 0.68, H * 0.45);
+      ctx.fillText('flat rotation curves', W * 0.68, H * 0.52);
+    }
+
+    // Axis
+    ctx.strokeStyle = '#5a5040';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.15, baseY);
+    ctx.lineTo(W * 0.6, baseY);
+    ctx.stroke();
+  }
+
+  slider.addEventListener('input', draw);
+  draw();
+})();
+</script>
+
+</body>
+</html>
